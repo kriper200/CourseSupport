@@ -1,0 +1,33 @@
+services:
+  coursesupport:
+    image: coursesupport
+    build:
+      context: .
+      dockerfile: CourseSupport/Dockerfile
+      target: build
+    command: ["dotnet", "watch", "run", "--no-launch-profile"]
+    ports:
+      - "8080:8080"
+    container_name: Course_work_support
+    depends_on:
+      - database
+    volumes:
+      - ./CourseSupport:/src/CourseSupport
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+
+  database:
+    image: postgres:latest
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    volumes:
+      - database_data:/var/lib/postgresql/data
+    container_name: db_postgress_container
+
+volumes:
+  database_data:

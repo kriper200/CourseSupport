@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "2t4WtwHFy9fONop9cirf+XeJldFB83yejsD39L6l33E=",
+  "Source": "CourseSupport",
+  "BasePath": "_content/CourseSupport",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "CourseSupport/wwwroot",
+      "Source": "CourseSupport",
+      "ContentRoot": "/src/CourseSupport/wwwroot/",
+      "BasePath": "_content/CourseSupport",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/src/CourseSupport/wwwroot/app.css",
+      "SourceId": "CourseSupport",
+      "SourceType": "Discovered",
+      "ContentRoot": "/src/CourseSupport/wwwroot/",
+      "BasePath": "_content/CourseSupport",
+      "RelativePath": "app.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/app.css"
+    }
+  ]
+}

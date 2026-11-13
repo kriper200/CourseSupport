@@ -1,0 +1,44 @@
+@page "/Register"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Forms
+<h3>Регистрация</h3>
+
+<div class="registerWindow">
+    <EditForm Model="@registerForm" OnSubmit="Submit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="usernameFrom">
+            <label for="username">Имя пользователя</label>
+            <InputText id="username" @bind-Value="registerForm.Name"/>
+        </div>
+
+        <div class="emailForm">
+            <label for="email">Электронная почта</label>
+            <InputText id="email" type="email" @bind-Value="registerForm.Email"/>
+        </div>
+
+        <div class="passwordForm">
+            <label for="email">Пароль</label>
+            <InputText id="password" type="password" @bind-Value="registerForm.Password"></InputText>
+        </div>
+
+        <div class="send_register">
+            <button name="Регистрация" type="submit">Создать аккаунт</button>
+        </div>
+
+    </EditForm>
+    
+    <h3>@message</h3>
+</div>
+
+@code {
+    string message = "";
+    registerForm registerForm = new registerForm();
+
+    void Submit()
+    {
+        message = $"Ник:  {registerForm.Name}; Пароль: {registerForm.Password}";
+    }
+
+}
+
