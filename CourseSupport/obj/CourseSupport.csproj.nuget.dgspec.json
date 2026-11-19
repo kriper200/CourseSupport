@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/src/CourseSupport/CourseSupport.csproj": {}
+    "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/CourseSupport.csproj": {}
   },
   "projects": {
-    "/src/CourseSupport/CourseSupport.csproj": {
+    "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/CourseSupport.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/src/CourseSupport/CourseSupport.csproj",
+        "projectUniqueName": "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/CourseSupport.csproj",
         "projectName": "CourseSupport",
-        "projectPath": "/src/CourseSupport/CourseSupport.csproj",
-        "packagesPath": "/root/.nuget/packages/",
-        "outputPath": "/src/CourseSupport/obj/",
+        "projectPath": "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/CourseSupport.csproj",
+        "packagesPath": "/Users/doublejump/.nuget/packages/",
+        "outputPath": "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/root/.nuget/NuGet/NuGet.Config"
+          "/Users/doublejump/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -81,7 +81,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.425/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.404/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

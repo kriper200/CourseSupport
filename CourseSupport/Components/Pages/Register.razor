@@ -1,10 +1,20 @@
 @page "/Register"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
+@using CourseSupport.Data
+@using CourseSupport.Models
+@using CourseSupport.Services
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@inject IPasswordHasher<Player> PasswordHasher
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject NavigationManager Navigation
+@inject CurrentPlayer CurrentPlayer
 <h3>Регистрация</h3>
 
 <div class="registerWindow">
-    <EditForm Model="@registerForm" OnSubmit="Submit">
+    <EditForm Model="@registerForm" OnValidSubmit="SubmitAsync">
         <DataAnnotationsValidator />
         <ValidationSummary />
         <div class="usernameFrom">
@@ -35,9 +45,21 @@
     string message = "";
     registerForm registerForm = new registerForm();
 
-    void Submit()
+    private async Task SubmitAsync()
     {
-        message = $"Ник:  {registerForm.Name}; Пароль: {registerForm.Password}";
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        var player = new Player(); 
+        player.Nickname = registerForm.Name;
+        player.Email = registerForm.Email;
+        player.PasswordHash = PasswordHasher.HashPassword(player, registerForm.Password);
+        
+        db.Players.Add(player);
+        await db.SaveChangesAsync();
+        
+        message = "Аккаунт создан";
+        CurrentPlayer.SignIn(player.Id, player.Nickname);
+        Navigation.NavigateTo("/MainPage");
     }
 
 }

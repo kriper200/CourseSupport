@@ -1,0 +1,65 @@
+@page "/login"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Forms
+@using CourseSupport.Data
+@using CourseSupport.Services
+@using CourseSupport.Components
+@using CourseSupport.Models
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using System.ComponentModel.DataAnnotations
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject IPasswordHasher<Player> PasswordHasher
+@inject CurrentPlayer CurrentPlayer
+@inject NavigationManager Navigation
+
+<h3>Вход</h3>
+
+<EditForm Model="@form" OnValidSubmit="LoginAsync" FormName="Login">
+    <DataAnnotationsValidator />
+
+    <label for="email">Почта</label>
+    <InputText id="email" type="email" @bind-Value="form.Email" />
+
+    <label for="password">Пароль</label>
+    <InputText id="password" type="password" @bind-Value="form.Password" />
+
+    <button type="submit">Войти</button>
+</EditForm>
+
+<p>@message</p>
+
+@code {
+    private String message = ""; 
+    private LoginForm form =  new LoginForm();
+
+    public async Task LoginAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        
+        var email = form.Email;
+        var player = await (from Player in db.Players
+                            where Player.Email == email
+                                    select Player
+            ).FirstOrDefaultAsync();
+
+        if (player is null || PasswordHasher.VerifyHashedPassword(player, player.PasswordHash, form.Password) == PasswordVerificationResult.Failed)
+        {
+            message = "Неверная почта или пароль";
+            return;
+        }
+        
+        CurrentPlayer.SignIn(player.Id, player.Nickname);
+        Navigation.NavigateTo("/MainPage");
+    }   
+
+    private class LoginForm
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; }
+        [Required]
+        public string Password { get; set; }
+        
+    }
+}

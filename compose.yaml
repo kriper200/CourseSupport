@@ -13,6 +13,8 @@ services:
       - database
     volumes:
       - ./CourseSupport:/src/CourseSupport
+      - /src/CourseSupport/bin
+      - /src/CourseSupport/obj
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://0.0.0.0:8080
@@ -26,7 +28,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 1234
     volumes:
-      - database_data:/var/lib/postgresql/data
+      - database_data:/var/lib/postgresql
     container_name: db_postgress_container
 
 volumes:

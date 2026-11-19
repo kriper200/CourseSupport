@@ -222,3 +222,4 @@
 /src/CourseSupport/obj/Debug/net8.0/CourseSupport.pdb
 /src/CourseSupport/obj/Debug/net8.0/CourseSupport.genruntimeconfig.cache
 /src/CourseSupport/obj/Debug/net8.0/ref/CourseSupport.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/obj/Debug/net8.0/CourseSupport.sourcelink.json
