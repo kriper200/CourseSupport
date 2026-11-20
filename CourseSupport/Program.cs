@@ -11,6 +11,7 @@ using CourseSupport.Application.Services;
 using CourseSupport.Infrastructure.Persistence;
 using CourseSupport.Infrastructure.Security;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
