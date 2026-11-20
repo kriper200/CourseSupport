@@ -924,6 +924,44 @@
         "build": {
           "buildTransitive/netcoreapp3.1/_._": {}
         }
+      },
+      "CourseSupport.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "CourseSupport.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/CourseSupport.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/CourseSupport.Application.dll": {}
+        }
+      },
+      "CourseSupport.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/CourseSupport.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/CourseSupport.Domain.dll": {}
+        }
+      },
+      "CourseSupport.Infrastructure/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "CourseSupport.Application": "1.0.0",
+          "CourseSupport.Domain": "1.0.0",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "8.0.11"
+        },
+        "compile": {
+          "bin/placeholder/CourseSupport.Infrastructure.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/CourseSupport.Infrastructure.dll": {}
+        }
       }
     }
   },
@@ -2569,10 +2607,27 @@
         "system.threading.channels.nuspec",
         "useSharedDesignerContext.txt"
       ]
+    },
+    "CourseSupport.Application/1.0.0": {
+      "type": "project",
+      "path": "../CourseSupport.Application/CourseSupport.Application.csproj",
+      "msbuildProject": "../CourseSupport.Application/CourseSupport.Application.csproj"
+    },
+    "CourseSupport.Domain/1.0.0": {
+      "type": "project",
+      "path": "../CourseSupport.Domain/CourseSupport.Domain.csproj",
+      "msbuildProject": "../CourseSupport.Domain/CourseSupport.Domain.csproj"
+    },
+    "CourseSupport.Infrastructure/1.0.0": {
+      "type": "project",
+      "path": "../CourseSupport.Infrastructure/CourseSupport.Infrastructure.csproj",
+      "msbuildProject": "../CourseSupport.Infrastructure/CourseSupport.Infrastructure.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net8.0": [
+      "CourseSupport.Domain >= 1.0.0",
+      "CourseSupport.Infrastructure >= 1.0.0",
       "Microsoft.AspNetCore.OpenApi >= 8.0.31",
       "Microsoft.EntityFrameworkCore.Design >= 8.0.11",
       "Npgsql.EntityFrameworkCore.PostgreSQL >= 8.0.11",
@@ -2603,7 +2658,14 @@
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/CourseSupport.Domain.csproj": {
+              "projectPath": "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/CourseSupport.Domain.csproj"
+            },
+            "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Infrastructure/CourseSupport.Infrastructure.csproj": {
+              "projectPath": "/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Infrastructure/CourseSupport.Infrastructure.csproj"
+            }
+          }
         }
       },
       "warningProperties": {

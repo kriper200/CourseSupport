@@ -223,3 +223,9 @@
 /src/CourseSupport/obj/Debug/net8.0/CourseSupport.genruntimeconfig.cache
 /src/CourseSupport/obj/Debug/net8.0/ref/CourseSupport.dll
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/obj/Debug/net8.0/CourseSupport.sourcelink.json
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Application.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Domain.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Infrastructure.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Domain.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Infrastructure.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Application.pdb
