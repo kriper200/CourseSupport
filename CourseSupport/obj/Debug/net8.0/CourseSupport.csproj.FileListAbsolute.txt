@@ -229,3 +229,10 @@
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Domain.pdb
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Infrastructure.pdb
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/CourseSupport.Application.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.Extensions.Diagnostics.Abstractions.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.Extensions.Hosting.Abstractions.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.Extensions.ObjectPool.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.Extensions.WebEncoders.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/System.Security.Cryptography.Pkcs.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/System.Security.Cryptography.Xml.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.dll

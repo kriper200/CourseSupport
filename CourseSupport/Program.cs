@@ -6,6 +6,10 @@ using Microsoft.AspNetCore.Identity;
 using CourseSupport.Services;
 using CourseSupport.Contracts;
 using System.ComponentModel.DataAnnotations;
+using CourseSupport.Application.Abstractions;
+using CourseSupport.Application.Services;
+using CourseSupport.Infrastructure.Persistence;
+using CourseSupport.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,9 +25,14 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        postgres => postgres.MigrationsAssembly("CourseSupport.Infrastructure")));
 builder.Services.AddScoped<IPasswordHasher<Player>, PasswordHasher<Player>>();
 builder.Services.AddScoped<CurrentPlayer>();
+builder.Services.AddScoped<IPlayerRepository, EfPlayerRepository>();
+builder.Services.AddScoped<IPlayerPasswordHasher, IdentityPlayerPasswordHasher>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
@@ -49,8 +58,7 @@ app.Run();
 
 static async Task<IResult> RegisterPlayerAsync(
     RegisterRequest request,
-    AppDbContext db,
-    IPasswordHasher<Player> passwordHasher)
+    AuthService authService)
 {
     var validationResults = new List<ValidationResult>();
     var validationContext = new ValidationContext(request);
@@ -73,46 +81,30 @@ static async Task<IResult> RegisterPlayerAsync(
         return Results.BadRequest(new { errors });
     }
 
-    var email = request.Email.Trim().ToLowerInvariant();
-
-    var existingPlayer = await (
-        from player in db.Players
-        where player.Email == email
-        select player
-    ).FirstOrDefaultAsync();
-
-    if (existingPlayer is not null)
-    {
-        return Results.Conflict(new { message = "Такая почта уже зарегистрирована." });
-    }
-
-    var playerToCreate = new Player
-    {
-        Nickname = request.Nickname.Trim(),
-        Email = email
-    };
-
-    playerToCreate.PasswordHash = passwordHasher.HashPassword(
-        playerToCreate,
+    var player = await authService.RegisterAsync(
+        request.Nickname,
+        request.Email,
         request.Password);
 
-    db.Players.Add(playerToCreate);
-    await db.SaveChangesAsync();
+    if (player is null)
+    {
+        return Results.Conflict(
+            new { message = "Такая почта уже зарегистрирована." });
+    }
 
     return Results.Created(
-        $"/api/players/{playerToCreate.Id}",
+        $"/api/players/{player.Id}",
         new
         {
-            playerToCreate.Id,
-            playerToCreate.Nickname,
-            playerToCreate.Email
+            player.Id,
+            player.Nickname,
+            player.Email
         });
 }
 
 static async Task<IResult> LoginPlayerAsync(
     LoginRequest request,
-    AppDbContext db,
-    IPasswordHasher<Player> passwordHasher)
+    AuthService authService)
 {
     var validationResults = new List<ValidationResult>();
     var validationContext = new ValidationContext(request);
@@ -135,25 +127,11 @@ static async Task<IResult> LoginPlayerAsync(
         return Results.BadRequest(new { errors });
     }
 
-    var email = request.Email.Trim().ToLowerInvariant();
-
-    var player = await (
-        from account in db.Players
-        where account.Email == email
-        select account
-    ).FirstOrDefaultAsync();
-
-    if (player is null)
-    {
-        return Results.Unauthorized();
-    }
-
-    var passwordResult = passwordHasher.VerifyHashedPassword(
-        player,
-        player.PasswordHash,
+    var player = await authService.LoginAsync(
+        request.Email,
         request.Password);
 
-    if (passwordResult == PasswordVerificationResult.Failed)
+    if (player is null)
     {
         return Results.Unauthorized();
     }
