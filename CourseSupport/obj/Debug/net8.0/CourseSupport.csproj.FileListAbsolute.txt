@@ -236,3 +236,11 @@
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/System.Security.Cryptography.Pkcs.dll
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/System.Security.Cryptography.Xml.dll
 /Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.Abstractions.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.JsonWebTokens.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.Logging.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/Microsoft.IdentityModel.Tokens.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport/bin/Debug/net8.0/System.IdentityModel.Tokens.Jwt.dll

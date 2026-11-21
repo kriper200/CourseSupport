@@ -5,4 +5,6 @@ namespace CourseSupport.Application.Abstractions;
 public interface ITicketRepository
 {
     Task AddAsync(Ticket ticket);
+    Task<List<Ticket>> GetByPlayerIdAsync(long playerId);
+    Task<Ticket?> GetByIdAsync(long ticketId);
 }

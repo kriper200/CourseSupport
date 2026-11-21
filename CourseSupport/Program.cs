@@ -34,6 +34,8 @@ builder.Services.AddScoped<CurrentPlayer>();
 builder.Services.AddScoped<IPlayerRepository, EfPlayerRepository>();
 builder.Services.AddScoped<IPlayerPasswordHasher, IdentityPlayerPasswordHasher>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ITicketRepository, EfTicketRepository>();
+builder.Services.AddScoped<TicketService>();
 
 var app = builder.Build();
 
@@ -53,8 +55,11 @@ if (builder.Environment.IsDevelopment())
 
 
 app.MapPost("/api/auth/register", RegisterPlayerAsync).WithName("RegisterPlayer").WithOpenApi();
-
 app.MapPost("/api/auth/login", LoginPlayerAsync).WithName("LoginPlayer").WithOpenApi();
+app.MapPost("/api/tickets", CreateTicketAsync).WithName("CreateTicket").WithOpenApi();
+app.MapGet("/api/tickets/player/{playerId:long}", GetPlayerTicketsAsync).WithName("GetPlayerTickets").WithOpenApi();
+app.MapGet("/api/tickets/{ticketId:long}", GetTicketsAsync).WithName("GetTickets").WithOpenApi();
+
 app.Run();
 
 static async Task<IResult> RegisterPlayerAsync(
@@ -144,4 +149,102 @@ static async Task<IResult> LoginPlayerAsync(
         player.Email,
         Message = "Вход выполнен"
     });
+}
+
+
+static async Task<IResult> CreateTicketAsync(
+    CreateTicketRequest request,
+    TicketService ticketService)
+{
+    var validationResults = new List<ValidationResult>();
+
+    bool isValid = Validator.TryValidateObject(
+        request,
+        new ValidationContext(request),
+        validationResults,
+        validateAllProperties: true);
+
+    if (!isValid)
+    {
+        var errors = new List<string>();
+
+        foreach (var error in validationResults)
+        {
+            errors.Add(error.ErrorMessage ?? "Некорректные данные");
+        }
+
+        return Results.BadRequest(new { errors });
+    }
+
+    var ticket = await ticketService.CreateAsync(
+        request.PlayerId,
+        request.Subject,
+        request.Description);
+
+    return Results.Created(
+        $"/api/tickets/{ticket.Id}",
+        new
+        {
+            ticket.Id,
+            ticket.PlayerId,
+            ticket.Subject,
+            ticket.Description,
+            Status = ticket.Status.ToString(),
+            ticket.CreatedAtUtc
+        });
+}
+
+static async Task<IResult> GetPlayerTicketsAsync(
+    long playerId,
+    TicketService ticketService)
+{
+    if (playerId <= 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "PlayerId должен быть больше нуля."
+        });
+    }
+
+    var tickets = await ticketService.GetByPlayerIdAsync(playerId);
+    var response = new List<object>();
+
+    foreach (var ticket in tickets)
+    {
+        response.Add(new
+        {
+            ticket.Id,
+            ticket.PlayerId,
+            ticket.Subject,
+            ticket.Description,
+            Status = ticket.Status.ToString(),
+            ticket.CreatedAtUtc
+        });
+    }
+
+    return Results.Ok(response);
+}
+
+static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketService)
+{
+
+    if (ticketId <= 0)
+    {
+        return Results.BadRequest(new { message = "Такого тикета нет" });
+    }
+
+    var ticket = await ticketService.GetByIdAsync(ticketId);
+
+    if (ticket is null)
+    {
+        return Results.NotFound(new { message = "Тикет не найден" });
+    }
+
+    return Results.Ok(new { ticket.Id,
+        ticket.PlayerId,
+        ticket.Subject,
+        ticket.Description,
+        status = ticket.Status.ToString(),
+        ticket.CreatedAtUtc
+        });
 }
