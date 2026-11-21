@@ -7,4 +7,6 @@ public  class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(o
 {
     public DbSet<Player> Players =>  Set<Player>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
+    
+    public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
 }

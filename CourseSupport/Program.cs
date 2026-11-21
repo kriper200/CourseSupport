@@ -59,6 +59,9 @@ app.MapPost("/api/auth/login", LoginPlayerAsync).WithName("LoginPlayer").WithOpe
 app.MapPost("/api/tickets", CreateTicketAsync).WithName("CreateTicket").WithOpenApi();
 app.MapGet("/api/tickets/player/{playerId:long}", GetPlayerTicketsAsync).WithName("GetPlayerTickets").WithOpenApi();
 app.MapGet("/api/tickets/{ticketId:long}", GetTicketsAsync).WithName("GetTickets").WithOpenApi();
+app.MapGet("/api/tickets/{ticketId:long}/messages", GetTicketMessagesAsync).WithName("GetTicketMessages").WithOpenApi();
+
+app.MapPost("/api/tickets/{ticketId:long}/messages", AddTicketMessageAsync).WithName("AddTicketMessage").WithOpenApi();
 
 app.Run();
 
@@ -247,4 +250,105 @@ static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketSe
         status = ticket.Status.ToString(),
         ticket.CreatedAtUtc
         });
+}
+
+static async Task<IResult> GetTicketMessagesAsync(
+    long ticketId,
+    TicketService ticketService)
+{
+    if (ticketId <= 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "ID тикета должен быть больше нуля."
+        });
+    }
+
+    var ticket = await ticketService.GetByIdAsync(ticketId);
+
+    if (ticket is null)
+    {
+        return Results.NotFound(new
+        {
+            message = "Тикет не найден."
+        });
+    }
+
+    var messages = await ticketService.GetMessagesByTicketIdAsync(ticketId);
+    var response = new List<object>();
+
+    foreach (var message in messages)
+    {
+        response.Add(new
+        {
+            message.Id,
+            message.TicketId,
+            message.SenderId,
+            message.Content,
+            message.CreatedAtUtc
+        });
+    }
+
+    return Results.Ok(response);
+}
+
+static async Task<IResult> AddTicketMessageAsync(
+    long ticketId,
+    SendTicketMessageRequest request,
+    TicketService ticketService)
+{
+    if (ticketId <= 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "ID тикета должен быть больше нуля."
+        });
+    }
+
+    var validationResults = new List<ValidationResult>();
+
+    bool isValid = Validator.TryValidateObject(
+        request,
+        new ValidationContext(request),
+        validationResults,
+        validateAllProperties: true);
+
+    if (!isValid || string.IsNullOrWhiteSpace(request.Content))
+    {
+        var errors = new List<string>();
+
+        foreach (var error in validationResults)
+        {
+            errors.Add(error.ErrorMessage ?? "Некорректные данные");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Content))
+        {
+            errors.Add("Текст сообщения не должен быть пустым.");
+        }
+
+        return Results.BadRequest(new { errors });
+    }
+
+    var message = await ticketService.AddMessageAsync(
+        ticketId,
+        request.SenderId,
+        request.Content);
+
+    if (message is null)
+    {
+        return Results.NotFound(new
+        {
+            message = "Тикет не найден."
+        });
+    }
+
+    return Results.Ok(new
+    {
+        message.Id,
+        message.TicketId,
+        message.SenderId,
+        message.Content,
+        message.CreatedAtUtc
+    });
 }

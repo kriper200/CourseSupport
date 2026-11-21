@@ -7,4 +7,7 @@ public interface ITicketRepository
     Task AddAsync(Ticket ticket);
     Task<List<Ticket>> GetByPlayerIdAsync(long playerId);
     Task<Ticket?> GetByIdAsync(long ticketId);
+    
+    Task AddMessageAsync(TicketMessage message);
+    Task<List<TicketMessage>> GetMessagesByTicketIdAsync(long ticketId);
 }

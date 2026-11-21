@@ -48,4 +48,26 @@ public class EfTicketRepository : ITicketRepository
 
         return ticket;
     }
+    
+    public async Task AddMessageAsync(TicketMessage message)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        db.TicketMessages.Add(message);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<List<TicketMessage>> GetMessagesByTicketIdAsync(long ticketId)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        var messages = await (
+            from message in db.TicketMessages.AsNoTracking()
+            where message.TicketId == ticketId
+            orderby message.CreatedAtUtc
+            select message
+        ).ToListAsync();
+
+        return messages;
+    }
 }

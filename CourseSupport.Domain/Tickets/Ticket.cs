@@ -12,4 +12,7 @@ public class Ticket
 
     public TicketStatus Status { get; set; } = TicketStatus.Open;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    
+    public ICollection<TicketMessage> Messages { get; set; }
+        = new List<TicketMessage>();
 }

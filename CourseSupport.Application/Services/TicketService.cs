@@ -40,4 +40,34 @@ public class TicketService
     {
         return _ticketRepository.GetByIdAsync(ticketId);
     }
+    
+    public async Task<TicketMessage?> AddMessageAsync(
+        long ticketId,
+        long senderId,
+        string content)
+    {
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId);
+
+        if (ticket is null)
+        {
+            return null;
+        }
+
+        var message = new TicketMessage
+        {
+            TicketId = ticketId,
+            SenderId = senderId,
+            Content = content.Trim(),
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        await _ticketRepository.AddMessageAsync(message);
+
+        return message;
+    }
+
+    public Task<List<TicketMessage>> GetMessagesByTicketIdAsync(long ticketId)
+    {
+        return _ticketRepository.GetMessagesByTicketIdAsync(ticketId);
+    }
 }
