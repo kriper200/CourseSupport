@@ -28,4 +28,13 @@ public class EfPlayerRepository : IPlayerRepository
         await _db.Players.AddAsync(player);
         await _db.SaveChangesAsync();
     }
+    
+    public async Task<Player?> GetByIdAsync(long playerId)
+    {
+        return await (
+            from player in _db.Players.AsNoTracking()
+            where player.Id == playerId
+            select player
+        ).FirstOrDefaultAsync();
+    }
 }

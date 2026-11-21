@@ -1,6 +1,7 @@
 namespace CourseSupport.Models;
 
-public class PlayerRole
+public enum PlayerRole
 {
-    
+    Player = 0,
+    Support = 1
 }

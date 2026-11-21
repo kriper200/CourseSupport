@@ -6,10 +6,13 @@ namespace CourseSupport.Application.Services;
 public class TicketService
 {
     private readonly ITicketRepository _ticketRepository;
+    private readonly IPlayerRepository _playerRepository;
+    private const int MaxTickets = 5;   
 
-    public TicketService(ITicketRepository ticketRepository)
+    public TicketService(ITicketRepository ticketRepository, IPlayerRepository playerRepository)
     {
         _ticketRepository = ticketRepository;
+        _playerRepository = playerRepository;
     }
 
     public async Task<Ticket> CreateAsync(
@@ -69,5 +72,85 @@ public class TicketService
     public Task<List<TicketMessage>> GetMessagesByTicketIdAsync(long ticketId)
     {
         return _ticketRepository.GetMessagesByTicketIdAsync(ticketId);
+    }
+    
+    public async Task<bool> ClaimTicketAsync(long ticketId, long supportId)
+    {
+        var support = await _playerRepository.GetByIdAsync(supportId);
+
+        if (support is null || support.Role != PlayerRole.Support)
+        {
+            return false;
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId);
+
+        if (ticket is null || ticket.Status != TicketStatus.Open || ticket.AssignedSupportId is not null)
+        {
+            return false;
+        }
+
+        var activeCount =
+            await _ticketRepository.CountActiveBySupportIdAsync(supportId);
+
+        if (activeCount >= MaxTickets)
+        {
+            return false;
+        }
+
+        ticket.AssignedSupportId = supportId;
+        ticket.Status = TicketStatus.InProgress;
+
+        await _ticketRepository.UpdateAsync(ticket);
+
+        return true;
+    }
+    
+    public Task<List<Ticket>> GetUnassignedOpenAsync()
+    {
+        return _ticketRepository.GetUnassignedOpenAsync();
+    }
+    
+    public async Task<bool> ChangeStatusAsync(long ticketId, long supportId, TicketStatus newStatus)
+    {
+        var support = await _playerRepository.GetByIdAsync(supportId);
+
+        if (support is null || support.Role != PlayerRole.Support)
+        {
+            return false;
+        }
+
+        if (!Enum.IsDefined(typeof(TicketStatus), newStatus) ||
+            newStatus == TicketStatus.Open)
+        {
+            return false;
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId);
+
+        if (ticket is null ||
+            ticket.AssignedSupportId != supportId ||
+            ticket.Status == TicketStatus.Closed)
+        {
+            return false;
+        }
+
+        ticket.Status = newStatus;
+
+        await _ticketRepository.UpdateAsync(ticket);
+
+        return true;
+    }
+    
+    public async Task<List<Ticket>?> GetActiveTicketsForSupportAsync(long supportId)
+    {
+        var support = await _playerRepository.GetByIdAsync(supportId);
+
+        if (support is null || support.Role != PlayerRole.Support)
+        {
+            return null;
+        }
+
+        return await _ticketRepository.GetActiveBySupportIdAsync(supportId);
     }
 }

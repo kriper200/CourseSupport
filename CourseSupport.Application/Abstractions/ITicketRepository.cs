@@ -10,4 +10,11 @@ public interface ITicketRepository
     
     Task AddMessageAsync(TicketMessage message);
     Task<List<TicketMessage>> GetMessagesByTicketIdAsync(long ticketId);
+    
+    Task<int> CountActiveBySupportIdAsync(long supportId);
+    Task UpdateAsync(Ticket ticket);
+    
+    Task<List<Ticket>> GetUnassignedOpenAsync();
+    Task<List<Ticket>> GetActiveBySupportIdAsync(long supportId);
+    
 }

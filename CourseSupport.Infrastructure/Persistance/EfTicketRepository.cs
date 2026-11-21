@@ -70,4 +70,54 @@ public class EfTicketRepository : ITicketRepository
 
         return messages;
     }
+    
+    public async Task<int> CountActiveBySupportIdAsync(long supportId)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        return await (
+            from ticket in db.Tickets
+            where ticket.AssignedSupportId == supportId
+                  && ticket.Status != TicketStatus.Closed
+            select ticket
+        ).CountAsync();
+    }
+
+    public async Task UpdateAsync(Ticket ticket)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        db.Entry(ticket).State = EntityState.Modified;
+        await db.SaveChangesAsync();
+    }
+    
+    public async Task<List<Ticket>> GetUnassignedOpenAsync()
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        var tickets = await (
+            from ticket in db.Tickets.AsNoTracking()
+            where ticket.Status == TicketStatus.Open
+                  && ticket.AssignedSupportId == null
+            orderby ticket.CreatedAtUtc
+            select ticket
+        ).ToListAsync();
+
+        return tickets;
+    }
+    
+    public async Task<List<Ticket>> GetActiveBySupportIdAsync(long supportId)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        var tickets = await (
+            from ticket in db.Tickets.AsNoTracking()
+            where ticket.AssignedSupportId == supportId
+                  && ticket.Status != TicketStatus.Closed
+            orderby ticket.CreatedAtUtc
+            select ticket
+        ).ToListAsync();
+
+        return tickets;
+    }
 }

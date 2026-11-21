@@ -15,4 +15,9 @@ public class Ticket
     
     public ICollection<TicketMessage> Messages { get; set; }
         = new List<TicketMessage>();
+    
+    public long? AssignedSupportId { get; set; }
+    
+    public Player? AssignedSupport { get; set; }
+    
 }

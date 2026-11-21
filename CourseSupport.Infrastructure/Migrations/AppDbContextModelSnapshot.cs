@@ -42,6 +42,9 @@ namespace CourseSupport.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("SteamAccountId")
                         .HasColumnType("bigint");
 
@@ -57,6 +60,9 @@ namespace CourseSupport.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AssignedSupportId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -76,6 +82,8 @@ namespace CourseSupport.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedSupportId");
 
                     b.HasIndex("PlayerId");
 
@@ -114,11 +122,17 @@ namespace CourseSupport.Migrations
 
             modelBuilder.Entity("CourseSupport.Models.Ticket", b =>
                 {
+                    b.HasOne("CourseSupport.Models.Player", "AssignedSupport")
+                        .WithMany()
+                        .HasForeignKey("AssignedSupportId");
+
                     b.HasOne("CourseSupport.Models.Player", "Player")
                         .WithMany()
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("AssignedSupport");
 
                     b.Navigation("Player");
                 });
