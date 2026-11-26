@@ -6,21 +6,82 @@ using Microsoft.AspNetCore.Identity;
 using CourseSupport.Services;
 using CourseSupport.Contracts;
 using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
 using CourseSupport.Application.Abstractions;
 using CourseSupport.Application.Services;
 using CourseSupport.Infrastructure.Persistence;
 using CourseSupport.Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
+using Microsoft.OpenApi.Models;
 
 
 var builder = WebApplication.CreateBuilder(args);
+var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
 
+if (string.IsNullOrWhiteSpace(jwtKey) ||
+    string.IsNullOrWhiteSpace(jwtIssuer) ||
+    string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException("Не заданы настройки JWT.");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)),
+
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "CourseSupport",
         Version = "v1"
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Введи токен в формате: Bearer {токен}",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
     });
 });
 builder.Services.AddRazorComponents()
@@ -38,7 +99,8 @@ builder.Services.AddScoped<ITicketRepository, EfTicketRepository>();
 builder.Services.AddScoped<TicketService>();
 
 var app = builder.Build();
-
+app.UseAuthentication();
+app.UseAuthorization();
 if (builder.Environment.IsDevelopment())
 {
     app.UseSwagger(options =>
@@ -56,15 +118,15 @@ if (builder.Environment.IsDevelopment())
 
 app.MapPost("/api/auth/register", RegisterPlayerAsync).WithName("RegisterPlayer").WithOpenApi();
 app.MapPost("/api/auth/login", LoginPlayerAsync).WithName("LoginPlayer").WithOpenApi();
-app.MapPost("/api/tickets", CreateTicketAsync).WithName("CreateTicket").WithOpenApi();
-app.MapGet("/api/tickets/player/{playerId:long}", GetPlayerTicketsAsync).WithName("GetPlayerTickets").WithOpenApi();
-app.MapGet("/api/tickets/{ticketId:long}", GetTicketsAsync).WithName("GetTickets").WithOpenApi();
-app.MapGet("/api/tickets/{ticketId:long}/messages", GetTicketMessagesAsync).WithName("GetTicketMessages").WithOpenApi();
-app.MapPost("/api/tickets/{ticketId:long}/messages", AddTicketMessageAsync).WithName("AddTicketMessage").WithOpenApi();
-app.MapPost("/api/tickets/{ticketId:long}/claim", ClaimTicketAsync).WithName("ClaimTicket").WithOpenApi();
-app.MapGet("/api/tickets/open", GetUnassignedOpenTicketsAsync).WithName("GetUnassignedOpenTickets").WithOpenApi();
-app.MapPatch("/api/tickets/{ticketId:long}/status", ChangeTicketStatusAsync).WithName("ChangeTicketStatus").WithOpenApi();
-app.MapGet("/api/tickets/support/{supportId:long}", GetSupportTicketsAsync).WithName("GetSupportTickets").WithOpenApi();
+app.MapPost("/api/tickets", CreateTicketAsync).WithName("CreateTicket").WithOpenApi().RequireAuthorization();
+app.MapGet("/api/tickets/player/my", GetPlayerTicketsAsync).WithName("GetPlayerTickets").WithOpenApi().RequireAuthorization();
+app.MapGet("/api/tickets/{ticketId:long}", GetTicketsAsync).WithName("GetTickets").WithOpenApi().RequireAuthorization();
+app.MapGet("/api/tickets/{ticketId:long}/messages", GetTicketMessagesAsync).WithName("GetTicketMessages").WithOpenApi().RequireAuthorization();
+app.MapPost("/api/tickets/{ticketId:long}/messages", AddTicketMessageAsync).WithName("AddTicketMessage").WithOpenApi().RequireAuthorization();
+app.MapPost("/api/tickets/{ticketId:long}/claim", ClaimTicketAsync).WithName("ClaimTicket").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
+app.MapGet("/api/tickets/open", GetUnassignedOpenTicketsAsync).WithName("GetUnassignedOpenTickets").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
+app.MapPatch("/api/tickets/{ticketId:long}/status", ChangeTicketStatusAsync).WithName("ChangeTicketStatus").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
+app.MapGet("/api/tickets/support/my", GetSupportTicketsAsync).WithName("GetSupportTickets").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
 app.Run();
 
 static async Task<IResult> RegisterPlayerAsync(
@@ -113,9 +175,7 @@ static async Task<IResult> RegisterPlayerAsync(
         });
 }
 
-static async Task<IResult> LoginPlayerAsync(
-    LoginRequest request,
-    AuthService authService)
+static async Task<IResult> LoginPlayerAsync(LoginRequest request, AuthService authService, IConfiguration configuration)
 {
     var validationResults = new List<ValidationResult>();
     var validationContext = new ValidationContext(request);
@@ -146,9 +206,34 @@ static async Task<IResult> LoginPlayerAsync(
     {
         return Results.Unauthorized();
     }
+    
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, player.Id.ToString()),
+        new Claim(ClaimTypes.Name, player.Nickname),
+        new Claim(ClaimTypes.Role, player.Role.ToString())
+    };
+
+    var key = new SymmetricSecurityKey(
+        Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
+
+    var credentials = new SigningCredentials(
+        key,
+        SecurityAlgorithms.HmacSha256);
+
+    var token = new JwtSecurityToken(
+        issuer: configuration["Jwt:Issuer"],
+        audience: configuration["Jwt:Audience"],
+        claims: claims,
+        expires: DateTime.UtcNow.AddHours(1),
+        signingCredentials: credentials);
+
+    var tokenText = new JwtSecurityTokenHandler().WriteToken(token);
 
     return Results.Ok(new
     {
+        AccessToken = tokenText,
+        ExpiresAtUtc = token.ValidTo,
         player.Id,
         player.Nickname,
         player.Email,
@@ -159,6 +244,7 @@ static async Task<IResult> LoginPlayerAsync(
 
 static async Task<IResult> CreateTicketAsync(
     CreateTicketRequest request,
+    ClaimsPrincipal user,
     TicketService ticketService)
 {
     var validationResults = new List<ValidationResult>();
@@ -180,11 +266,14 @@ static async Task<IResult> CreateTicketAsync(
 
         return Results.BadRequest(new { errors });
     }
+    var playerIdCalm = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    
+    if (!long.TryParse(playerIdCalm, out var playerId) || playerId <= 0)
+    {
+        return Results.Unauthorized();
+    }
 
-    var ticket = await ticketService.CreateAsync(
-        request.PlayerId,
-        request.Subject,
-        request.Description);
+    var ticket = await ticketService.CreateAsync(playerId, request.Subject, request.Description);
 
     return Results.Created(
         $"/api/tickets/{ticket.Id}",
@@ -200,15 +289,14 @@ static async Task<IResult> CreateTicketAsync(
 }
 
 static async Task<IResult> GetPlayerTicketsAsync(
-    long playerId,
+    ClaimsPrincipal user,
     TicketService ticketService)
 {
-    if (playerId <= 0)
+    var playerIdClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    
+    if (!long.TryParse(playerIdClaim, out var playerId) || playerId <= 0)
     {
-        return Results.BadRequest(new
-        {
-            message = "PlayerId должен быть больше нуля."
-        });
+        return Results.Unauthorized();
     }
 
     var tickets = await ticketService.GetByPlayerIdAsync(playerId);
@@ -230,7 +318,7 @@ static async Task<IResult> GetPlayerTicketsAsync(
     return Results.Ok(response);
 }
 
-static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketService)
+static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketService, ClaimsPrincipal user)
 {
 
     if (ticketId <= 0)
@@ -244,6 +332,20 @@ static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketSe
     {
         return Results.NotFound(new { message = "Тикет не найден" });
     }
+    
+    var userClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    if (!long.TryParse(userClaim, out var userId) || userId <= 0)
+    {
+        return Results.Unauthorized();
+    }
+    
+    bool isOwner = ticket.PlayerId == userId;
+    bool isAssignedSupport = user.IsInRole("Support") && ticket.AssignedSupportId == userId;
+
+    if (!isOwner && !isAssignedSupport)
+    {
+        return Results.Forbid();
+    }
 
     return Results.Ok(new { ticket.Id,
         ticket.PlayerId,
@@ -256,7 +358,8 @@ static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketSe
 
 static async Task<IResult> GetTicketMessagesAsync(
     long ticketId,
-    TicketService ticketService)
+    TicketService ticketService,
+    ClaimsPrincipal user)
 {
     if (ticketId <= 0)
     {
@@ -274,6 +377,19 @@ static async Task<IResult> GetTicketMessagesAsync(
         {
             message = "Тикет не найден."
         });
+    }
+    var userClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    if (!long.TryParse(userClaim, out var userId) || userId <= 0)
+    {
+        return Results.Unauthorized();
+    }
+    
+    bool isOwner = ticket.PlayerId == userId;
+    bool isAssignedSupport = user.IsInRole("Support") && ticket.AssignedSupportId == userId;
+
+    if (!isOwner && !isAssignedSupport)
+    {
+        return Results.Forbid();
     }
 
     var messages = await ticketService.GetMessagesByTicketIdAsync(ticketId);
@@ -296,6 +412,7 @@ static async Task<IResult> GetTicketMessagesAsync(
 
 static async Task<IResult> AddTicketMessageAsync(
     long ticketId,
+    ClaimsPrincipal user,
     SendTicketMessageRequest request,
     TicketService ticketService)
 {
@@ -331,10 +448,16 @@ static async Task<IResult> AddTicketMessageAsync(
 
         return Results.BadRequest(new { errors });
     }
+    var userClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+
+    if (!long.TryParse(userClaim, out var userId) || userId <= 0)
+    {
+        return Results.Unauthorized();
+    }
 
     var message = await ticketService.AddMessageAsync(
-        ticketId,
-        request.SenderId,
+        ticketId,   
+        userId,
         request.Content);
 
     if (message is null)
@@ -357,7 +480,7 @@ static async Task<IResult> AddTicketMessageAsync(
 
 static async Task<IResult> ClaimTicketAsync(
     long ticketId,
-    ClaimTicketRequest request,
+    ClaimsPrincipal user,
     TicketService ticketService)
 {
     if (ticketId <= 0)
@@ -368,25 +491,16 @@ static async Task<IResult> ClaimTicketAsync(
         });
     }
 
-    var validationResults = new List<ValidationResult>();
-
-    bool isValid = Validator.TryValidateObject(
-        request,
-        new ValidationContext(request),
-        validationResults,
-        validateAllProperties: true);
-
-    if (!isValid)
+   
+    var supportClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    if (!long.TryParse(supportClaim, out var supportId) || supportId <= 0)
     {
-        return Results.BadRequest(new
-        {
-            message = "Укажи корректный SupportId."
-        });
+        return Results.Unauthorized();
     }
 
     bool claimed = await ticketService.ClaimTicketAsync(
         ticketId,
-        request.SupportId);
+        supportId);
 
     if (!claimed)
     {
@@ -399,7 +513,7 @@ static async Task<IResult> ClaimTicketAsync(
     return Results.Ok(new
     {
         ticketId,
-        request.SupportId,
+        supportId,
         message = "Тикет назначен саппорту."
     });
 }
@@ -426,7 +540,7 @@ static async Task<IResult> GetUnassignedOpenTicketsAsync(
     return Results.Ok(response);
 }
 
-static async Task<IResult> ChangeTicketStatusAsync(long ticketId, ChangeTicketStatusRequest request, TicketService ticketService)
+static async Task<IResult> ChangeTicketStatusAsync(long ticketId, ChangeTicketStatusRequest request, TicketService ticketService, ClaimsPrincipal user)
 {
     if (ticketId <= 0)
     {
@@ -448,7 +562,7 @@ static async Task<IResult> ChangeTicketStatusAsync(long ticketId, ChangeTicketSt
     {
         return Results.BadRequest(new
         {
-            message = "Укажи корректный SupportId и статус."
+            message = "Укажи корректны статус."
         });
     }
 
@@ -463,10 +577,17 @@ static async Task<IResult> ChangeTicketStatusAsync(long ticketId, ChangeTicketSt
             message = "Такого статуса нет."
         });
     }
+    
+    var supportClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+
+    if (!long.TryParse(supportClaim, out var supportId) || supportId <= 0)
+    {
+        return Results.Unauthorized();
+    }
 
     bool changed = await ticketService.ChangeStatusAsync(
         ticketId,
-        request.SupportId,
+        supportId,
         newStatus);
 
     if (!changed)
@@ -485,14 +606,12 @@ static async Task<IResult> ChangeTicketStatusAsync(long ticketId, ChangeTicketSt
     });
 }
 
-static async Task<IResult> GetSupportTicketsAsync(long supportId, TicketService ticketService)
+static async Task<IResult> GetSupportTicketsAsync(ClaimsPrincipal user, TicketService ticketService)
 {
-    if (supportId <= 0)
+    var supportClaim = user.FindFirst(ClaimTypes.NameIdentifier).Value;
+    if (!long.TryParse(supportClaim, out var supportId) || supportId <= 0)
     {
-        return Results.BadRequest(new
-        {
-            message = "ID саппорта должен быть больше нуля."
-        });
+        return Results.Unauthorized();
     }
 
     var tickets =

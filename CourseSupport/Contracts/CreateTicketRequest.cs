@@ -4,9 +4,6 @@ namespace CourseSupport.Contracts;
 
 public class CreateTicketRequest
 {
-    [Range(1, long.MaxValue)]
-    public long PlayerId { get; set; }
-
     [Required]
     [StringLength(100, MinimumLength = 3)]
     public string Subject { get; set; } = string.Empty;
