@@ -19,7 +19,8 @@ public class AuthService
     public async Task<Player?> RegisterAsync(
         string nickname,
         string email,
-        string password)
+        string password,
+        long? steamId)
     {
         email = email.Trim().ToLowerInvariant();
 
@@ -33,7 +34,8 @@ public class AuthService
         var player = new Player
         {
             Nickname = nickname.Trim(),
-            Email = email
+            Email = email,
+            SteamAccountId =  steamId
         };
 
         player.PasswordHash = _passwordHasher.HashPassword(player, password);

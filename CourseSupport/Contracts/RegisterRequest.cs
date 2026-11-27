@@ -11,6 +11,9 @@ public class RegisterRequest
     [Required]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
+    
+    [Range(1, long.MaxValue)]
+    public long? SteamAccountId { get; set; }
 
     [Required]
     [StringLength(100, MinimumLength = 8)]

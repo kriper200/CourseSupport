@@ -157,7 +157,8 @@ static async Task<IResult> RegisterPlayerAsync(
     var player = await authService.RegisterAsync(
         request.Nickname,
         request.Email,
-        request.Password);
+        request.Password,
+        request.SteamAccountId);
 
     if (player is null)
     {
@@ -453,6 +454,24 @@ static async Task<IResult> AddTicketMessageAsync(
     if (!long.TryParse(userClaim, out var userId) || userId <= 0)
     {
         return Results.Unauthorized();
+    }
+    
+    var ticket = await ticketService.GetByIdAsync(ticketId);
+
+    if (ticket is null)
+    {
+        return Results.NotFound(new { message = "Тикет не найден." });
+    }
+    
+    bool isPlayerOwner = ticket.PlayerId == userId;
+
+    bool isAssignedSupport =
+        user.IsInRole("Support") &&
+        ticket.AssignedSupportId == userId;
+
+    if (!isPlayerOwner && !isAssignedSupport)
+    {
+        return Results.Forbid();
     }
 
     var message = await ticketService.AddMessageAsync(
