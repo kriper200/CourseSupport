@@ -15,7 +15,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
+using CourseSupport.Application.DTOs;
 using Microsoft.OpenApi.Models;
+using CourseSupport.Infrastructure.OpenDota;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -97,10 +99,16 @@ builder.Services.AddScoped<IPlayerPasswordHasher, IdentityPlayerPasswordHasher>(
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ITicketRepository, EfTicketRepository>();
 builder.Services.AddScoped<TicketService>();
+builder.Services.AddHttpClient<IOpenDotaClient, OpenDotaClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.opendota.com/api/");
+});
 
 var app = builder.Build();
+
 app.UseAuthentication();
 app.UseAuthorization();
+
 if (builder.Environment.IsDevelopment())
 {
     app.UseSwagger(options =>
@@ -127,6 +135,7 @@ app.MapPost("/api/tickets/{ticketId:long}/claim", ClaimTicketAsync).WithName("Cl
 app.MapGet("/api/tickets/open", GetUnassignedOpenTicketsAsync).WithName("GetUnassignedOpenTickets").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
 app.MapPatch("/api/tickets/{ticketId:long}/status", ChangeTicketStatusAsync).WithName("ChangeTicketStatus").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
 app.MapGet("/api/tickets/support/my", GetSupportTicketsAsync).WithName("GetSupportTickets").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
+app.MapGet("/api/players/me/matches", GetMyMatchesAsync).WithName("GetMyMatches").WithOpenApi().RequireAuthorization();
 app.Run();
 
 static async Task<IResult> RegisterPlayerAsync(
@@ -274,7 +283,7 @@ static async Task<IResult> CreateTicketAsync(
         return Results.Unauthorized();
     }
 
-    var ticket = await ticketService.CreateAsync(playerId, request.Subject, request.Description);
+    var ticket = await ticketService.CreateAsync(playerId, request.Subject, request.Description, request.MatchId);
 
     return Results.Created(
         $"/api/tickets/{ticket.Id}",
@@ -319,7 +328,7 @@ static async Task<IResult> GetPlayerTicketsAsync(
     return Results.Ok(response);
 }
 
-static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketService, ClaimsPrincipal user)
+static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketService, ClaimsPrincipal user, IOpenDotaClient openDotaClient)
 {
 
     if (ticketId <= 0)
@@ -347,13 +356,21 @@ static async Task<IResult> GetTicketsAsync(long ticketId, TicketService ticketSe
     {
         return Results.Forbid();
     }
+    
+    OpenDotaMatchDetailsDto? matchDetails = null;
+
+    if (ticket.MatchId is long matchId)
+    {
+        matchDetails = await openDotaClient.GetMatchDetailsAsync(matchId);   
+    }
 
     return Results.Ok(new { ticket.Id,
         ticket.PlayerId,
         ticket.Subject,
         ticket.Description,
         status = ticket.Status.ToString(),
-        ticket.CreatedAtUtc
+        ticket.CreatedAtUtc,
+        Match = matchDetails
         });
 }
 
@@ -660,4 +677,37 @@ static async Task<IResult> GetSupportTicketsAsync(ClaimsPrincipal user, TicketSe
     }
 
     return Results.Ok(response);
+}
+
+static async Task<IResult> GetMyMatchesAsync(
+    ClaimsPrincipal user,
+    IPlayerRepository playerRepository,
+    IOpenDotaClient openDotaClient)
+{
+    var playerIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (!long.TryParse(playerIdClaim, out var playerId))
+    {
+        return Results.Unauthorized();
+    }
+
+    var player = await playerRepository.GetByIdAsync(playerId);
+
+    if (player is null)
+    {
+        return Results.NotFound(new { message = "Игрок не найден." });
+    }
+
+    if (player.SteamAccountId is null)
+    {
+        return Results.BadRequest(new
+        {
+            message = "У аккаунта не указан SteamAccountId."
+        });
+    }
+
+    var matches = await openDotaClient.GetRecentMatchesAsync(
+        player.SteamAccountId.Value);
+
+    return Results.Ok(matches);
 }

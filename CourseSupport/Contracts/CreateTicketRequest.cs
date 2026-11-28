@@ -11,4 +11,7 @@ public class CreateTicketRequest
     [Required]
     [StringLength(2000, MinimumLength = 5)]
     public string Description { get; set; } = string.Empty;
+    
+    [Range(1, long.MaxValue)]
+    public long? MatchId { get; set; }
 }

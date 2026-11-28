@@ -18,7 +18,8 @@ public class TicketService
     public async Task<Ticket> CreateAsync(
         long playerId,
         string subject,
-        string description)
+        string description,
+        long? matchId)
     {
         var ticket = new Ticket
         {
@@ -26,7 +27,8 @@ public class TicketService
             Subject = subject.Trim(),
             Description = description.Trim(),
             Status = TicketStatus.Open,
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = DateTime.UtcNow,
+            MatchId = matchId
         };
 
         await _ticketRepository.AddAsync(ticket);

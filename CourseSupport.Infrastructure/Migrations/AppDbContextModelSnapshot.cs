@@ -71,6 +71,9 @@ namespace CourseSupport.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<long?>("MatchId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("PlayerId")
                         .HasColumnType("bigint");
 

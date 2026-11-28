@@ -20,4 +20,6 @@ public class Ticket
     
     public Player? AssignedSupport { get; set; }
     
+    public long? MatchId { get; set; }
+    
 }
