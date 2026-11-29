@@ -1,0 +1,16 @@
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/bin/Debug/net8.0/CourseSupport.Application.deps.json
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/bin/Debug/net8.0/CourseSupport.Application.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/bin/Debug/net8.0/CourseSupport.Application.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/bin/Debug/net8.0/CourseSupport.Domain.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/bin/Debug/net8.0/CourseSupport.Domain.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.csproj.AssemblyReference.cache
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.GeneratedMSBuildEditorConfig.editorconfig
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.AssemblyInfoInputs.cache
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.AssemblyInfo.cs
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.csproj.CoreCompileInputs.cache
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.sourcelink.json
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSu.E44FF964.Up2Date
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/refint/CourseSupport.Application.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/CourseSupport.Application.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Application/obj/Debug/net8.0/ref/CourseSupport.Application.dll

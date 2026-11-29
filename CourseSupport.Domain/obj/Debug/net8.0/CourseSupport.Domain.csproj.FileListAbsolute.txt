@@ -1,0 +1,12 @@
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/bin/Debug/net8.0/CourseSupport.Domain.deps.json
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/bin/Debug/net8.0/CourseSupport.Domain.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/bin/Debug/net8.0/CourseSupport.Domain.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.AssemblyInfoInputs.cache
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.AssemblyInfo.cs
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.csproj.CoreCompileInputs.cache
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.sourcelink.json
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/refint/CourseSupport.Domain.dll
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/CourseSupport.Domain.pdb
+/Users/doublejump/RiderProjects/CourseSupport/CourseSupport.Domain/obj/Debug/net8.0/ref/CourseSupport.Domain.dll
