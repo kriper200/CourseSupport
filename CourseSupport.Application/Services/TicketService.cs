@@ -97,6 +97,18 @@ public class TicketService
 
         await _ticketRepository.AddMessageAsync(message);
 
+        if (ticket.Status == TicketStatus.WaitingForPlayer &&
+            ticket.PlayerId == senderId)
+        {
+            var supportId = await FindAvailableSupportIdAsync();
+            ticket.AssignedSupportId = supportId;
+            ticket.Status = supportId is null
+                ? TicketStatus.Open
+                : TicketStatus.InProgress;
+
+            await _ticketRepository.UpdateAsync(ticket);
+        }
+
         return message;
     }
 
@@ -167,6 +179,11 @@ public class TicketService
         }
 
         ticket.Status = newStatus;
+
+        if (newStatus == TicketStatus.WaitingForPlayer)
+        {
+            ticket.AssignedSupportId = null;
+        }
 
         await _ticketRepository.UpdateAsync(ticket);
 
