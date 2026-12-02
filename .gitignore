@@ -1,0 +1,13 @@
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+
+# .NET build output
+**/bin/
+**/obj/
+
+# IDE and operating system files
+.idea/
+.vs/
+.DS_Store

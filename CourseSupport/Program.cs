@@ -136,7 +136,52 @@ app.MapGet("/api/tickets/open", GetUnassignedOpenTicketsAsync).WithName("GetUnas
 app.MapPatch("/api/tickets/{ticketId:long}/status", ChangeTicketStatusAsync).WithName("ChangeTicketStatus").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
 app.MapGet("/api/tickets/support/my", GetSupportTicketsAsync).WithName("GetSupportTickets").WithOpenApi().RequireAuthorization(policy => policy.RequireRole("Support"));
 app.MapGet("/api/players/me/matches", GetMyMatchesAsync).WithName("GetMyMatches").WithOpenApi().RequireAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/api/dev/players/{playerId:long}/support", PromotePlayerToSupportForDevelopmentAsync)
+        .WithName("PromotePlayerToSupportForDevelopment")
+        .WithOpenApi(operation =>
+        {
+            operation.Security = new List<OpenApiSecurityRequirement>();
+            return operation;
+        })
+        .AllowAnonymous();
+}
+
 app.Run();
+
+static async Task<IResult> PromotePlayerToSupportForDevelopmentAsync(
+    long playerId,
+    IPlayerRepository playerRepository)
+{
+    if (playerId <= 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "ID игрока должен быть больше нуля."
+        });
+    }
+
+    bool updated = await playerRepository.SetRoleAsync(
+        playerId,
+        PlayerRole.Support);
+
+    if (!updated)
+    {
+        return Results.NotFound(new
+        {
+            message = "Игрок с таким ID не найден."
+        });
+    }
+
+    return Results.Ok(new
+    {
+        playerId,
+        role = PlayerRole.Support.ToString(),
+        message = "Игрок назначен саппортом. Войди заново, чтобы получить токен с новой ролью."
+    });
+}
 
 static async Task<IResult> RegisterPlayerAsync(
     RegisterRequest request,
@@ -291,6 +336,7 @@ static async Task<IResult> CreateTicketAsync(
         {
             ticket.Id,
             ticket.PlayerId,
+            ticket.AssignedSupportId,
             ticket.Subject,
             ticket.Description,
             Status = ticket.Status.ToString(),

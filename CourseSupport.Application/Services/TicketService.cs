@@ -31,9 +31,38 @@ public class TicketService
             MatchId = matchId
         };
 
+        var supportId = await FindAvailableSupportIdAsync();
+
+        if (supportId is long availableSupportId)
+        {
+            ticket.AssignedSupportId = availableSupportId;
+            ticket.Status = TicketStatus.InProgress;
+        }
+
         await _ticketRepository.AddAsync(ticket);
 
         return ticket;
+    }
+
+    private async Task<long?> FindAvailableSupportIdAsync()
+    {
+        var supports = await _playerRepository.GetSupportPlayersAsync();
+        long? selectedSupportId = null;
+        var smallestActiveCount = MaxTickets;
+
+        foreach (var support in supports)
+        {
+            var activeCount =
+                await _ticketRepository.CountActiveBySupportIdAsync(support.Id);
+
+            if (activeCount < smallestActiveCount)
+            {
+                selectedSupportId = support.Id;
+                smallestActiveCount = activeCount;
+            }
+        }
+
+        return selectedSupportId;
     }
     
     public Task<List<Ticket>> GetByPlayerIdAsync(long playerId)

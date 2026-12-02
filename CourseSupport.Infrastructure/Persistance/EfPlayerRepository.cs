@@ -37,4 +37,29 @@ public class EfPlayerRepository : IPlayerRepository
             select player
         ).FirstOrDefaultAsync();
     }
+
+    public async Task<List<Player>> GetSupportPlayersAsync()
+    {
+        return await (
+            from player in _db.Players.AsNoTracking()
+            where player.Role == PlayerRole.Support
+            orderby player.Id
+            select player
+        ).ToListAsync();
+    }
+
+    public async Task<bool> SetRoleAsync(long playerId, PlayerRole role)
+    {
+        var player = await _db.Players.FirstOrDefaultAsync(
+            player => player.Id == playerId);
+
+        if (player is null)
+        {
+            return false;
+        }
+
+        player.Role = role;
+        await _db.SaveChangesAsync();
+        return true;
+    }
 }
