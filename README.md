@@ -7,7 +7,6 @@ CourseSupport — веб-приложение для обработки обра
 - Git;
 - Docker Desktop с Docker Compose;
 - .NET 8 SDK и `dotnet-ef` — нужны только для применения миграций к новой базе;
-- OpenSSL — для создания секретного ключа JWT (обычно установлен в macOS и Linux).
 
 ## Получение проекта
 
@@ -18,23 +17,9 @@ cd CourseSupport
 
 Вместо `<repository-url>` укажите HTTPS- или SSH-адрес репозитория на GitHub.
 
-## Настройка ключа JWT
-
-Создайте локальный файл `key.env` из примера:
-
-```bash
-cp .env.example key.env
-```
-
-Сгенерируйте ключ:
-
-```bash
-openssl rand -base64 64
-```
-
-Откройте `key.env` и вставьте сгенерированное значение после `JWT_KEY=`. Файл `key.env` исключён из Git и его нельзя отправлять в репозиторий: ключ используется для подписи токенов входа.
-
 ## Первый запуск
+
+Для локального запуска в `CourseSupport/appsettings.Development.json` уже задан демонстрационный JWT-ключ. Создавать `key.env` и генерировать ключ не нужно. Этот ключ предназначен только для учебного окружения `Development`.
 
 Если инструмент Entity Framework ещё не установлен, установите его один раз:
 
@@ -45,32 +30,24 @@ dotnet tool install --global dotnet-ef --version 8.0.11
 Сначала запустите базу данных:
 
 ```bash
-docker compose --env-file key.env up -d database
+docker compose up -d database
 ```
 
 Для новой базы данных примените миграции. Эта команда выполняется на компьютере, где установлен .NET 8 SDK:
 
 ```bash
-set -a
-source key.env
-set +a
-
-Jwt__Key="$JWT_KEY" Jwt__Issuer=CourseSupport Jwt__Audience=CourseSupport \
-dotnet ef database update \
-  --project CourseSupport.Infrastructure \
-  --startup-project CourseSupport \
-  --connection "Host=localhost;Port=5433;Database=coursesupport;Username=postgres;Password=1234"
+ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project CourseSupport.Infrastructure --startup-project CourseSupport --connection "Host=localhost;Port=5433;Database=coursesupport;Username=postgres;Password=1234"
 ```
 
-Теперь соберите и запустите приложение:
+Соберите и запустите приложение:
 
 ```bash
-docker compose --env-file key.env up --build
+docker compose up --build
 ```
 
 Откройте Swagger: <http://localhost:8080/swagger/index.html>.
 
-При последующих запусках с уже созданной базой достаточно выполнить Compose-команду с `up --build`; повторно применять миграции не требуется, если структура базы не менялась.
+При последующих запусках с уже созданной базой достаточно выполнить `docker compose up --build`; повторно применять миграции не требуется, если структура базы не менялась.
 
 ## Проверка игрока и саппорта
 
@@ -95,15 +72,21 @@ docker compose --env-file key.env up --build
 
 Для второго аккаунта используйте другие `nickname` и `email`. В ответе регистрации скопируйте `id` аккаунта саппорта.
 
-### Назначение роли саппорта
+### Назначение роли саппорта для проверки
 
-Маршрут `POST /api/dev/players/{playerId}/support` назначает роль саппорта по ID без токена и тела запроса. Например, для аккаунта с ID `2` вызовите:
+Чтобы проверить функции саппорта, назначьте одну из созданных тестовых учётных записей саппортом. Возьмите её `id` из ответа регистрации и вызовите маршрут без JWT-токена и без тела запроса:
+
+```text
+POST /api/dev/players/{playerId}/support
+```
+
+Например, для игрока с ID `2`:
 
 ```text
 POST /api/dev/players/2/support
 ```
 
-Этот тестовый маршрут доступен только в `Development` — именно это окружение указано в `compose.yaml`. После назначения роли войдите в аккаунт саппорта заново: роль записывается в JWT при входе, поэтому старый токен остаётся токеном игрока.
+Маршрут предназначен для тестирования и доступен только в окружении `Development` (оно указано в `compose.yaml`). После назначения роли снова выполните вход в этот аккаунт: роль попадает в JWT при входе, поэтому ранее выданный токен останется токеном игрока.
 
 ### Вход и авторизация в Swagger
 
@@ -187,7 +170,7 @@ POST /api/dev/players/2/support
 Нажмите `Ctrl+C` в терминале с работающим Compose, затем выполните:
 
 ```bash
-docker compose --env-file key.env down
+docker compose down
 ```
 
-Данные PostgreSQL сохраняются в Docker volume. Чтобы удалить контейнеры вместе с базой и её данными, выполните `docker compose --env-file key.env down --volumes`.
+Данные PostgreSQL сохраняются в Docker volume. Чтобы удалить контейнеры вместе с базой и её данными, выполните `docker compose down --volumes`.

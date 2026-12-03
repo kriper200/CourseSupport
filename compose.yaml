@@ -19,9 +19,6 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://0.0.0.0:8080
       DOTNET_USE_POLLING_FILE_WATCHER: "1"
-      Jwt__Key: ${JWT_KEY}
-      Jwt__Issuer: CourseSupport
-      Jwt__Audience: CourseSupport
 
   database:
     image: postgres:latest

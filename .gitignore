@@ -1,7 +1,7 @@
 # Local secrets and environment settings
 .env
 .env.*
-!.env.example
+key.env
 
 # .NET build output
 **/bin/
